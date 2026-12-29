@@ -1,0 +1,30 @@
+name: Otomatik İlan Tarama ve Telegram Bildirimi
+
+on:
+  schedule:
+    # Türkiye saatiyle (UTC+3) her gün 09:00 ve 18:00'de çalışır
+    - cron: '0 6,15 * * *'
+  workflow_dispatch: # İstersen GitHub üzerinden manuel de başlatabilirsin
+
+jobs:
+  scrape-and-notify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Python kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Gerekli kütüphaneleri yükle
+        run: |
+          pip install requests firebase-admin beautifulsoup4 feedparser
+
+      - name: Botu çalıştır
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          FIREBASE_CREDENTIALS: ${{ secrets.FIREBASE_CREDENTIALS }}
+        run: python bot_scraper.py
