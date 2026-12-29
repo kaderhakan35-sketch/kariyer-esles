@@ -210,13 +210,16 @@ def fetch_izmir_bb_direct() -> list:
             print(f"İzmir BB yanıt kodu: {res.status_code}")
             return jobs
         soup = BeautifulSoup(res.text, "html.parser")
-        for a in soup.select("a[href*='/Duyurular/'], a[href*='/Haber/']"):
+        for a in soup.select("a[href*='/Duyurular/']"):
             text = a.get_text(" ", strip=True)
             href = a.get("href", "").strip()
             if not text or not href:
                 continue
             low = text.lower()
-            if not any(k in low for k in ["alım", "alımı", "personel", "işçi", "memur", "kadro", "sınav"]):
+            # Sadece gerçek iş alımı / istihdam duyurularını al
+            must_have = ["personel alım", "işçi alım", "memur alım", "şoför alım", "zabıta alım", "mülakat", "kadro", "istihdam", "iş başvurusu"]
+            exclude = ["ihale", "festival", "konser", "su kesinti", "toplantı", "anma", "kutlama", "otobüs", "metro", "tramvay", "kurs", "atölye"]
+            if not any(k in low for k in must_have) or any(e in low for e in exclude):
                 continue
             if href.startswith("/"):
                 href = base_url + href
@@ -273,7 +276,7 @@ def fetch_new_jobs() -> list:
         limit=8
     ))
     all_jobs.extend(fetch_official_site_feed(
-        query="site:izmir.bel.tr (personel OR alım OR işçi OR duyuru)",
+        query='site:izmir.bel.tr ("personel alımı" OR "işçi alımı" OR "memur alımı" OR "şoför alımı" OR "iş ilanı") -ihale -konser -etkinlik -kurs',
         label="İzmir Büyükşehir Belediyesi",
         source_domain="izmir.bel.tr",
         default_category="Belediye",
