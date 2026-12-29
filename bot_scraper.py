@@ -27,6 +27,14 @@ db = firestore.client()
 
 EDUCATION_RANK = {"ortaogretim": 1, "onlisans": 2, "lisans": 3}
 
+HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) "
+        "Chrome/120.0.0.0 Safari/537.36"
+    )
+}
+
 
 # ============================================================
 # 2. TELEGRAM BİLDİRİM FONKSİYONU
@@ -52,12 +60,58 @@ def send_telegram_message(chat_id: str, text: str) -> bool:
 
 
 # ============================================================
+# 3. İLAN EŞLEŞTİRME MANTIĞI (index.html ile birebir uyumlu)
+# ============================================================
+def evaluate_match(job: dict, profile: dict) -> int:
+    total = 0
+    met = 0
+
+    # Eğitim
+    total += 1
+    if EDUCATION_RANK.get(profile.get("education", "ortaogretim"), 1) >= EDUCATION_RANK.get(job.get("minEducation", "ortaogretim"), 1):
+        met += 1
+
+    # Bölüm
+    total += 1
+    allowed = job.get("allowedDepartments", ["genel"])
+    if "genel" in allowed or profile.get("department") in allowed:
+        met += 1
+
+    # KPSS
+    if job.get("kpssRequired"):
+        total += 1
+        try:
+            u_score = float(profile.get("kpssScore", 0) or 0)
+        except ValueError:
+            u_score = 0
+        if profile.get("kpssType") == job.get("kpssType") and u_score >= float(job.get("minKpssScore", 0)):
+            met += 1
+
+    # Şehir
+    total += 1
+    u_city = profile.get("city", "Tümü")
+    j_city = job.get("city", "Tümü")
+    if u_city == "Tümü" or j_city == "Tümü" or u_city == j_city:
+        met += 1
+
+    # Ehliyet
+    for lic in job.get("requiredLicenses", []):
+        total += 1
+        if lic in profile.get("licenses", []):
+            met += 1
+
+    # Sertifikalar
+    for cert in job.get("requiredCertificates", []):
+        total += 1
+        if cert in profile.get("certificates", []):
+            met += 1
+
+    return round((met / total) * 100) if total > 0 else 100
+
+
+# ============================================================
 # 4. GERÇEK İLANLARI ÇEKME (Kariyer Kapısı, İŞKUR & Belediyeler)
 # ============================================================
-HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
-}
-
 def make_job_key(prefix: str, url: str) -> str:
     """Her ilan bağlantısı için benzersiz ve kalıcı Firestore anahtarı üretir."""
     digest = hashlib.md5(url.encode("utf-8")).hexdigest()[:12]
@@ -108,7 +162,7 @@ def infer_job_details(title: str, default_category: str = "Kamu") -> dict:
 
 
 def fetch_rss_jobs(feed_url: str, source_name: str, default_category: str, prefix: str, limit: int = 12) -> list:
-    """RSS/Atom akışından (Google News / Kamu duyuru / İŞKUR) güncel ilanları çeker."""
+    """RSS/Atom akışından (Kariyer Kapısı, Belediye, İŞKUR) güncel ilanları çeker."""
     jobs = []
     try:
         feed = feedparser.parse(feed_url)
@@ -188,13 +242,12 @@ def fetch_new_jobs() -> list:
     """
     Tüm kaynakları her çalışmada tarar:
     1. Kariyer Kapısı (Kamu Memur / Sözleşmeli Personel Alımları)
-    2. İŞKUR Kurum Dışı (Belediye İştirakleri)
-    3. Belediyeler (Resmî & güncel personel alım duyuruları)
-    4. İŞKUR Kamu Memur / İşçi Alım Duyuruları
+    2. Belediye & İştirak ilanları
+    3. İŞKUR Kamu Memur & Kurum Dışı haber/ilan akışı
+    4. İŞKUR resmî Kurum Dışı sayfası (doğrudan PDF/ilan bağlantıları)
     """
     all_jobs = []
 
-    # 1. Kariyer Kapısı güncel ilanları
     all_jobs.extend(fetch_rss_jobs(
         "https://news.google.com/rss/search?q=%22Kariyer+Kap%C4%B1s%C4%B1%22+personel+al%C4%B1m%C4%B1+when:2d&hl=tr&gl=TR&ceid=TR:tr",
         source_name="Kariyer Kapısı",
@@ -202,7 +255,6 @@ def fetch_new_jobs() -> list:
         prefix="kkapisi"
     ))
 
-    # 2. Belediye & İştirak ilanları
     all_jobs.extend(fetch_rss_jobs(
         "https://news.google.com/rss/search?q=belediye+personel+al%C4%B1m%C4%B1+OR+memur+al%C4%B1m%C4%B1+when:2d&hl=tr&gl=TR&ceid=TR:tr",
         source_name="Belediye Duyuruları",
@@ -210,7 +262,6 @@ def fetch_new_jobs() -> list:
         prefix="belediye"
     ))
 
-    # 3. İŞKUR Kamu Memur & Kurum Dışı haber/ilan akışı
     all_jobs.extend(fetch_rss_jobs(
         "https://news.google.com/rss/search?q=%C4%B0%C5%9EKUR+%22kurum+d%C4%B1%C5%9F%C4%B1%22+OR+%22kamu+memur%22+al%C4%B1m%C4%B1+when:2d&hl=tr&gl=TR&ceid=TR:tr",
         source_name="İŞKUR Kamu / Kurum Dışı",
@@ -218,8 +269,68 @@ def fetch_new_jobs() -> list:
         prefix="iskur_rss"
     ))
 
-    # 4. İŞKUR resmî Kurum Dışı sayfası (doğrudan PDF/ilan bağlantıları)
     all_jobs.extend(fetch_iskur_kurum_disi())
 
     print(f"Toplam taranan aday ilan sayısı: {len(all_jobs)}")
     return all_jobs
+
+
+# ============================================================
+# 5. ANA ÇALIŞMA AKIŞI
+# ============================================================
+def main():
+    print("Otomatik ilan tarama başlatıldı...")
+    new_jobs = fetch_new_jobs()
+    jobs_ref = db.collection("jobs")
+    users_ref = db.collection("users")
+
+    users = [doc.to_dict() for doc in users_ref.stream()]
+    print(f"Toplam kayıtlı kullanıcı sayısı: {len(users)}")
+
+    for job in new_jobs:
+        job_key = job["jobKey"]
+        doc_ref = jobs_ref.document(job_key)
+
+        # Daha önce kaydedildiyse tekrar bildirim gönderme
+        if doc_ref.get().exists:
+            continue
+
+        job["createdAt"] = firestore.SERVER_TIMESTAMP
+        doc_ref.set(job)
+        print(f"Yeni ilan kaydedildi: {job['title']}")
+
+        for user in users:
+            notifs = user.get("notifications", {})
+            if not notifs.get("enabled", True):
+                continue
+            if not notifs.get("channels", {}).get("telegram", False):
+                continue
+
+            cat_allowed = notifs.get("categories", {}).get(job["category"], True)
+            if not cat_allowed:
+                continue
+
+            chat_id = user.get("telegramChatId")
+            if not chat_id:
+                continue
+
+            match_percent = evaluate_match(job, user.get("profile", {}))
+            min_match = int(notifs.get("minMatch", 70))
+
+            if match_percent >= min_match:
+                msg = (
+                    f"🎯 <b>Sana Uygun Yeni İlan! (%{match_percent} Uyum)</b>\n\n"
+                    f"🏛 <b>Kaynak:</b> {job['institution']}\n"
+                    f"💼 <b>İlan:</b> {job['title']}\n"
+                    f"📍 <b>Şehir:</b> {job['city']} | <b>Kategori:</b> {job['category']}\n"
+                    f"⏳ <b>Tarih / Son Başvuru:</b> {job['deadline']}\n\n"
+                    f"🔗 <a href='{job.get('url', '')}'>Gerçek İlan Detayına Git</a>"
+                )
+                sent = send_telegram_message(chat_id, msg)
+                print(f"Bildirim ({user.get('fullName')}): {'Gönderildi' if sent else 'Hata'}")
+
+    print("Tarama tamamlandı.")
+
+
+if __name__ == "__main__":
+    main()
