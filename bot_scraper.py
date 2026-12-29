@@ -107,7 +107,7 @@ def fetch_new_jobs() -> list:
     today_str = datetime.now().strftime("%Y-%m-%d")
     sample_jobs = [
         {
-            "jobKey": f"izmir_bb_{today_str}_01",
+            "jobKey": f"izmir_bb_{today_str}_{datetime.now().strftime('%H%M')}",
             "category": "Belediye",
             "institution": "İzmir Büyükşehir Belediyesi İştiraki",
             "title": "Destek Personeli / Şoför Alımı",
