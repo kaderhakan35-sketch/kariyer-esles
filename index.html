@@ -1715,8 +1715,8 @@
             // Bind card detail buttons
             document.querySelectorAll('.btn-job-detail').forEach(btn => {
                 btn.addEventListener('click', () => {
-                    const jobId = Number(btn.dataset.id);
-                    const found = evaluated.find(j => j.id === jobId);
+                       const jobId = String(btn.dataset.id);
+   const found = evaluated.find(j => String(j.id) === jobId);
                     if (found) openJobModal(found);
                 });
             });
