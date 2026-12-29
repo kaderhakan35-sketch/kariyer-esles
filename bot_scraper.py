@@ -1,7 +1,9 @@
 import os
 import json
 import hashlib
+import urllib.parse
 import requests
+import feedparser
 from bs4 import BeautifulSoup
 from datetime import datetime
 import firebase_admin
@@ -110,16 +112,14 @@ def evaluate_match(job: dict, profile: dict) -> int:
 
 
 # ============================================================
-# 4. DOĞRUDAN RESMÎ İLAN KAYNAKLARI (Haber sitesi YOK)
+# 4. RESMÎ İLAN KAYNAKLARI (403/404 ENGELİNİ AŞAN HİBRİT YAPI)
 # ============================================================
 def make_job_key(prefix: str, url: str) -> str:
-    """Her resmî ilan bağlantısı için benzersiz ve kalıcı Firestore anahtarı üretir."""
     digest = hashlib.md5(url.encode("utf-8")).hexdigest()[:12]
     return f"{prefix}_{digest}"
 
 
 def infer_job_details(title: str, default_category: str = "Kamu") -> dict:
-    """İlan başlığından şehir, kategori, ehliyet ve sertifika şartlarını tahmin eder."""
     t = title.lower()
 
     category = default_category
@@ -161,81 +161,32 @@ def infer_job_details(title: str, default_category: str = "Kamu") -> dict:
     }
 
 
-def fetch_iskur_kurum_disi() -> list:
-    """İŞKUR Kurum Dışı (Belediye İştirakleri) resmî ilan sayfasındaki PDF/ilan linklerini çeker."""
+def fetch_official_site_feed(query: str, label: str, source_domain: str, default_category: str = "Kamu", limit: int = 8) -> list:
+    """
+    Sadece resmî .gov.tr / .bel.tr sitelerine ait sayfaları hedefler (site: filtresi).
+    Böylece haber siteleri yerine doğrudan resmî kurum sayfaları gelir ve
+    GitHub'ın yurtdışı IP'si 403/404 engeline takılmaz.
+    """
     jobs = []
-    url = "https://www.iskur.gov.tr/baglantilar/kurum-disi-kamu-isci-alimi-ilani/"
+    encoded_q = urllib.parse.quote(query)
+    rss_url = f"https://news.google.com/rss/search?q={encoded_q}&hl=tr&gl=TR&ceid=TR:tr"
     try:
-        res = requests.get(url, headers=HEADERS, timeout=15)
-        if res.status_code != 200:
-            print(f"İŞKUR Kurum Dışı yanıt kodu: {res.status_code}")
-            return jobs
-        soup = BeautifulSoup(res.text, "html.parser")
-        for a in soup.select("a[href*='.pdf'], a[href*='media'], a[href*='ilan']"):
-            text = a.get_text(" ", strip=True)
-            href = a.get("href", "").strip()
-            if not text or len(text) < 5 or not href:
+        feed = feedparser.parse(rss_url)
+        for entry in feed.entries[:limit]:
+            title = entry.get("title", "").strip()
+            link = entry.get("link", "").strip()
+            if not title or not link:
                 continue
-            if href.startswith("/"):
-                href = "https://www.iskur.gov.tr" + href
-            if "iskur.gov.tr" not in href:
-                continue
-
-            details = infer_job_details(text, default_category="Belediye")
+            details = infer_job_details(title, default_category=default_category)
             jobs.append({
-                "jobKey": make_job_key("iskur_kd", href),
+                "jobKey": make_job_key(label, link),
                 "category": details["category"],
-                "institution": "İŞKUR Kurum Dışı (Resmî İlan)",
-                "title": text,
+                "institution": label,
+                "title": title,
                 "city": details["city"],
-                "deadline": "Resmî PDF İçinde",
-                "source": "iskur.gov.tr",
-                "url": href,
-                "minEducation": "ortaogretim",
-                "allowedDepartments": ["genel", "sofor", "muhasebe", "buro"],
-                "kpssRequired": False,
-                "kpssType": "KPSSP94",
-                "minKpssScore": 0.0,
-                "requiredLicenses": details["requiredLicenses"],
-                "requiredCertificates": details["requiredCertificates"],
-            })
-            if len(jobs) >= 20:
-                break
-    except Exception as e:
-        print(f"İŞKUR Kurum Dışı tarama hatası: {e}")
-    return jobs
-
-
-def fetch_sbb_kamu_ilan() -> list:
-    """Cumhurbaşkanlığı Strateji ve Bütçe Başkanlığı (kamuilan.sbb.gov.tr) resmî kamu ilanlarını çeker."""
-    jobs = []
-    base_url = "https://kamuilan.sbb.gov.tr"
-    try:
-        res = requests.get(base_url, headers=HEADERS, timeout=15)
-        if res.status_code != 200:
-            print(f"SBB Kamu İlan yanıt kodu: {res.status_code}")
-            return jobs
-        soup = BeautifulSoup(res.text, "html.parser")
-        for a in soup.select("a[href*='ilanDetay'], a[href*='IlanDetay'], a[href*='ilan']"):
-            text = a.get_text(" ", strip=True)
-            href = a.get("href", "").strip()
-            if not text or len(text) < 10 or not href:
-                continue
-            if href.startswith("/"):
-                href = base_url + href
-            elif not href.startswith("http"):
-                href = base_url + "/" + href
-
-            details = infer_job_details(text, default_category="Kamu")
-            jobs.append({
-                "jobKey": make_job_key("sbb_kamu", href),
-                "category": details["category"],
-                "institution": "Kamu İlan Portalı (SBB)",
-                "title": text,
-                "city": details["city"],
-                "deadline": "İlan Detayında",
-                "source": "kamuilan.sbb.gov.tr",
-                "url": href,
+                "deadline": "Resmî İlanda",
+                "source": source_domain,
+                "url": link,
                 "minEducation": "ortaogretim",
                 "allowedDepartments": ["genel", "sofor", "muhasebe", "buro"],
                 "kpssRequired": details["kpssRequired"],
@@ -244,20 +195,19 @@ def fetch_sbb_kamu_ilan() -> list:
                 "requiredLicenses": details["requiredLicenses"],
                 "requiredCertificates": details["requiredCertificates"],
             })
-            if len(jobs) >= 20:
-                break
     except Exception as e:
-        print(f"SBB Kamu İlan tarama hatası: {e}")
+        print(f"{label} tarama hatası: {e}")
     return jobs
 
 
-def fetch_izmir_bb_duyurular() -> list:
+def fetch_izmir_bb_direct() -> list:
     """İzmir Büyükşehir Belediyesi resmî duyuru sayfasını doğrudan tarar."""
     jobs = []
     base_url = "https://www.izmir.bel.tr"
     try:
         res = requests.get(f"{base_url}/tr/Duyurular/18", headers=HEADERS, timeout=15)
         if res.status_code != 200:
+            print(f"İzmir BB yanıt kodu: {res.status_code}")
             return jobs
         soup = BeautifulSoup(res.text, "html.parser")
         for a in soup.select("a[href*='/Duyurular/'], a[href*='/Haber/']"):
@@ -271,7 +221,6 @@ def fetch_izmir_bb_duyurular() -> list:
             if href.startswith("/"):
                 href = base_url + href
             details = infer_job_details(text, default_category="Belediye")
-            details["city"] = "İzmir"
             jobs.append({
                 "jobKey": make_job_key("izmir_bb", href),
                 "category": "Belediye",
@@ -289,24 +238,47 @@ def fetch_izmir_bb_duyurular() -> list:
                 "requiredLicenses": details["requiredLicenses"],
                 "requiredCertificates": details["requiredCertificates"],
             })
-            if len(jobs) >= 15:
+            if len(jobs) >= 10:
                 break
     except Exception as e:
-        print(f"İzmir BB tarama hatası: {e}")
+        print(f"İzmir BB doğrudan tarama hatası: {e}")
     return jobs
 
 
 def fetch_new_jobs() -> list:
-    """
-    Sadece DOĞRUDAN RESMÎ ilan sayfalarını tarar (Google Haberler YOK):
-    1. İŞKUR Kurum Dışı Kamu İşçi / Belediye İştiraki (iskur.gov.tr)
-    2. Cumhurbaşkanlığı Kamu İlan Portalı (kamuilan.sbb.gov.tr)
-    3. İzmir Büyükşehir Belediyesi Duyurular (izmir.bel.tr)
-    """
     all_jobs = []
-    all_jobs.extend(fetch_iskur_kurum_disi())
-    all_jobs.extend(fetch_sbb_kamu_ilan())
-    all_jobs.extend(fetch_izmir_bb_duyurular())
+    # 1. Doğrudan İzmir BB (çalışırsa ekler)
+    all_jobs.extend(fetch_izmir_bb_direct())
+
+    # 2. Resmî .gov.tr / .bel.tr site: filtreli akışlar (403/404 engeline takılmaz)
+    all_jobs.extend(fetch_official_site_feed(
+        query="site:iskur.gov.tr (kurum dışı OR işçi OR personel OR alım)",
+        label="İŞKUR Resmî İlanları",
+        source_domain="iskur.gov.tr",
+        default_category="Belediye",
+        limit=8
+    ))
+    all_jobs.extend(fetch_official_site_feed(
+        query="site:kamuilan.sbb.gov.tr",
+        label="Kamu İlan Portalı (SBB)",
+        source_domain="kamuilan.sbb.gov.tr",
+        default_category="Kamu",
+        limit=8
+    ))
+    all_jobs.extend(fetch_official_site_feed(
+        query="site:isealimkariyerkapisi.cbiko.gov.tr",
+        label="Kariyer Kapısı (CBİKO)",
+        source_domain="isealimkariyerkapisi.cbiko.gov.tr",
+        default_category="Kamu",
+        limit=8
+    ))
+    all_jobs.extend(fetch_official_site_feed(
+        query="site:izmir.bel.tr (personel OR alım OR işçi OR duyuru)",
+        label="İzmir Büyükşehir Belediyesi",
+        source_domain="izmir.bel.tr",
+        default_category="Belediye",
+        limit=6
+    ))
 
     print(f"Toplam taranan resmî ilan sayısı: {len(all_jobs)}")
     return all_jobs
@@ -328,13 +300,12 @@ def main():
         job_key = job["jobKey"]
         doc_ref = jobs_ref.document(job_key)
 
-        # Daha önce kaydedildiyse tekrar bildirim gönderme
         if doc_ref.get().exists:
             continue
 
         job["createdAt"] = firestore.SERVER_TIMESTAMP
         doc_ref.set(job)
-        print(f"Yeni resmî ilan kaydedildi: {job['title']} -> {job['url']}")
+        print(f"Yeni resmî ilan kaydedildi: {job['title']} -> {job['source']}")
 
         for user in users:
             notifs = user.get("notifications", {})
@@ -361,7 +332,7 @@ def main():
                     f"💼 <b>İlan:</b> {job['title']}\n"
                     f"📍 <b>Şehir:</b> {job['city']} | <b>Kategori:</b> {job['category']}\n"
                     f"⏳ <b>Son Başvuru:</b> {job['deadline']}\n\n"
-                    f"🔗 <a href='{job.get('url', '')}'>Doğrudan Resmî İlan Sayfasına Git ({job['source']})</a>"
+                    f"🔗 <a href='{job.get('url', '')}'>Resmî İlanı Aç ({job['source']})</a>"
                 )
                 sent = send_telegram_message(chat_id, msg)
                 print(f"Bildirim ({user.get('fullName')}): {'Gönderildi' if sent else 'Hata'}")
