@@ -1,4 +1,5 @@
 import os
+import re
 import json
 import hashlib
 import urllib.parse
@@ -108,6 +109,28 @@ def evaluate_match(job: dict, profile: dict) -> int:
         if cert in profile.get("certificates", []):
             met += 1
 
+    # Yaş Şartı Kontrolü
+    max_age = job.get("maxAge")
+    min_age = job.get("minAge")
+    user_age = profile.get("age")
+    if max_age or min_age:
+        total += 1
+        try:
+            u_age = int(user_age) if user_age else None
+        except (ValueError, TypeError):
+            u_age = None
+        if u_age is not None:
+            age_ok = True
+            if max_age and u_age > int(max_age):
+                age_ok = False
+            if min_age and u_age < int(min_age):
+                age_ok = False
+            if age_ok:
+                met += 1
+        else:
+            # Kullanıcı yaşını girmediyse şartı karşılamış sayma
+            pass
+
     return round((met / total) * 100) if total > 0 else 100
 
 
@@ -150,6 +173,18 @@ def infer_job_details(title: str, default_category: str = "Kamu") -> dict:
     if "zemin" in t:
         req_certs.append("Zemin Temizleme Aracı")
 
+    # Yaş sınırı çıkarımı (Örn: "35 yaşını doldurmamış", "en fazla 30 yaş", "18-35 yaş")
+    min_age = None
+    max_age = None
+    range_match = re.search(r"(\d{2})\s*[-–]\s*(\d{2})\s*yaş", t)
+    if range_match:
+        min_age = int(range_match.group(1))
+        max_age = int(range_match.group(2))
+    else:
+        max_match = re.search(r"(\d{2})\s*yaş(ını|ından|ından\s+gün)?\s*(doldurmamış|almamış|küçük|aşmamış|altı|sınırı|şartı)", t)
+        if max_match:
+            max_age = int(max_match.group(1))
+
     return {
         "category": category,
         "city": city,
@@ -158,6 +193,8 @@ def infer_job_details(title: str, default_category: str = "Kamu") -> dict:
         "minKpssScore": 60.0 if ("kpss" in t or "memur" in t) else 0.0,
         "requiredLicenses": req_licenses,
         "requiredCertificates": req_certs,
+        "minAge": min_age,
+        "maxAge": max_age,
     }
 
 
@@ -193,6 +230,8 @@ def fetch_official_site_feed(query: str, label: str, source_domain: str, default
                 "minKpssScore": details["minKpssScore"],
                 "requiredLicenses": details["requiredLicenses"],
                 "requiredCertificates": details["requiredCertificates"],
+                "minAge": details["minAge"],
+                "maxAge": details["maxAge"],
             })
     except Exception as e:
         print(f"{label} tarama hatası: {e}")
@@ -239,6 +278,8 @@ def fetch_izmir_bb_direct() -> list:
                 "minKpssScore": details["minKpssScore"],
                 "requiredLicenses": details["requiredLicenses"],
                 "requiredCertificates": details["requiredCertificates"],
+                "minAge": details["minAge"],
+                "maxAge": details["maxAge"],
             })
             if len(jobs) >= 10:
                 break
@@ -326,6 +367,20 @@ def main():
 
             match_percent = evaluate_match(job, user.get("profile", {}))
             min_match = int(notifs.get("minMatch", 70))
+
+            # Yaş uygun değilse yüzde kaç olursa olsun bildirim gönderme
+            profile_age = user.get("profile", {}).get("age")
+            if profile_age not in (None, ""):
+                try:
+                    u_age = int(profile_age)
+                    if job.get("maxAge") and u_age > int(job["maxAge"]):
+                        print(f"Yaş sınırı nedeniyle atlandı ({user.get('fullName')}): {u_age} > {job['maxAge']}")
+                        continue
+                    if job.get("minAge") and u_age < int(job["minAge"]):
+                        print(f"Yaş sınırı nedeniyle atlandı ({user.get('fullName')}): {u_age} < {job['minAge']}")
+                        continue
+                except (ValueError, TypeError):
+                    pass
 
             if match_percent >= min_match:
                 msg = (
