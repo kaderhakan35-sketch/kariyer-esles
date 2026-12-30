@@ -163,12 +163,11 @@ def infer_job_details(title: str, default_category: str = "Kamu") -> dict:
 
 def fetch_official_site_feed(query: str, label: str, source_domain: str, default_category: str = "Kamu", limit: int = 8) -> list:
     """
-    Sadece resmî .gov.tr / .bel.tr sitelerine ait sayfaları hedefler (site: filtresi).
-    Böylece haber siteleri yerine doğrudan resmî kurum sayfaları gelir ve
-    GitHub'ın yurtdışı IP'si 403/404 engeline takılmaz.
+    Sadece resmî .gov.tr / .bel.tr sitelerine ait SON 30 GÜN içindeki sayfaları hedefler (when:30d).
+    Böylece süresi dolmuş/kaldırılmış eski ilanlar gelmez.
     """
     jobs = []
-    encoded_q = urllib.parse.quote(query)
+    encoded_q = urllib.parse.quote(f"{query} when:30d")
     rss_url = f"https://news.google.com/rss/search?q={encoded_q}&hl=tr&gl=TR&ceid=TR:tr"
     try:
         feed = feedparser.parse(rss_url)
