@@ -90,4 +90,582 @@
                     <button id="btnResetProfile" type="button" class="text-xs font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-2.5 py-1.5 rounded-lg transition"><i class="fa-solid fa-rotate-left mr-1"></i> Sıfırla</button>
                 </div>
                 <form id="profileForm" class="space-y-4">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-3">
+                        <div>
+                            <label for="education" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Eğitim Düzeyi</label>
+                            <select id="education" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 outline-none transition">
+                                <option value="ortaogretim">Ortaöğretim / Lise</option>
+                                <option value="onlisans">Önlisans</option>
+                                <option value="lisans">Lisans</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="department" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Bölüm / Alan</label>
+                            <select id="department" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 outline-none transition">
+                                <option value="genel">Genel / 2001 / Fark Etmez</option>
+                                <option value="muhasebe">Muhasebe ve Finansman</option>
+                                <option value="isletme">İşletme / İktisat</option>
+                                <option value="bilgisayar">Bilgisayar / Bilişim</option>
+                                <option value="saglik">Sağlık / Hasta Bakım</option>
+                                <option value="sofor">Şoför / Destek Personeli</option>
+                                <option value="buro">Büro Personeli</option>
+                                <option value="zabita">Zabıta / Koruma & Güvenlik</option>
+                                <option value="muhendislik">Mühendislik / Teknik</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-700 uppercase tracking-wider"><i class="fa-solid fa-award text-brand-600 mr-1.5"></i>KPSS Bilgileri</span>
+                            <span id="scoreBadge" class="text-xs font-bold px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-600">Puan girilmedi</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label for="kpssType" class="block text-[11px] font-semibold text-slate-500 mb-1">Puan Türü</label>
+                                <select id="kpssType" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-800 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 outline-none">
+                                    <option value="KPSSP94">KPSSP94 (Lise)</option>
+                                    <option value="KPSSP93">KPSSP93 (Önlisans)</option>
+                                    <option value="KPSSP3">KPSSP3 (Lisans)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="kpssScore" class="block text-[11px] font-semibold text-slate-500 mb-1">Puan (0 - 100)</label>
+                                <input id="kpssScore" type="number" min="0" max="100" step="0.01" placeholder="Örn: 68.42" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm font-semibold text-slate-900 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 outline-none">
+                            </div>
+                        </div>
+                        <div id="historicalCutoffsPanel" class="pt-3 border-t border-slate-200/80 space-y-2.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-bold text-slate-700 uppercase tracking-wider"><i class="fa-solid fa-chart-line text-brand-600 mr-1"></i>Geçmiş Yıllar KPSS Taban Puanları</span>
+                                <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-indigo-50 text-brand-700 border border-indigo-100">2023–2025</span>
+                            </div>
+                            <div id="historicalCutoffsList" class="space-y-1.5"></div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-3">
+                        <div>
+                            <label for="city" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Şehir Tercihi</label>
+                            <select id="city" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 outline-none transition">
+                                <option value="Tümü">Tümü (Türkiye Geneli)</option>
+                                <option value="İzmir">İzmir</option>
+                                <option value="Manisa">Manisa</option>
+                                <option value="Ankara">Ankara</option>
+                                <option value="İstanbul">İstanbul</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="userAge" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Yaşınız</label>
+                            <input id="userAge" type="number" min="16" max="75" placeholder="Örn: 32" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold text-slate-800 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 outline-none transition">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">Ehliyet Sınıfı</label>
+                        <div class="grid grid-cols-4 gap-2" id="licenseContainer"></div>
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider">Sertifika &amp; Belgeler</label>
+                            <span id="certCount" class="text-[11px] font-semibold text-brand-600 bg-brand-50 px-2 py-0.5 rounded-full">0 seçili</span>
+                        </div>
+                        <div class="relative mb-2">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                            <input id="certSearchInput" type="text" placeholder="Sertifika ara (ör. Hijyen, SRC, Muhasebe)..." class="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs focus:bg-white focus:border-brand-500 focus:ring-2 focus:ring-brand-100 outline-none transition">
+                        </div>
+                        <div class="flex items-center gap-1.5 mb-2.5">
+                            <input id="customCertInput" type="text" placeholder="Listede yok mu? Özel sertifika ekle..." class="flex-1 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs focus:border-brand-500 focus:ring-2 focus:ring-brand-100 outline-none transition">
+                            <button id="btnAddCustomCert" type="button" class="px-3 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition shrink-0"><i class="fa-solid fa-plus mr-1"></i>Ekle</button>
+                        </div>
+                        <div class="max-h-72 overflow-y-auto pr-1 space-y-3" id="certificatesContainer"></div>
+                    </div>
+                    <button id="btnSaveProfile" type="button" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition active:scale-[0.99] shadow-sm flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        <span>Bilgilerimi Güncelle &amp; Kaydet</span>
+                    </button>
+                </form>
+                <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400">
+                    <span><i class="fa-solid fa-cloud-check text-emerald-500 mr-1"></i> Bilgiler yalnızca sana özel saklanır</span>
+                    <span id="lastSavedText">Hazır</span>
+                </div>
+            </aside>
+            <section class="lg:col-span-8 space-y-5">
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg shrink-0"><i class="fa-solid fa-circle-check"></i></div>
+                        <div><div class="text-2xl font-extrabold text-slate-900 leading-none" id="statFullMatch">0</div><div class="text-xs font-medium text-slate-500 mt-1">Tam Uygun İlan</div></div>
+                    </div>
+                    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg shrink-0"><i class="fa-solid fa-circle-half-stroke"></i></div>
+                        <div><div class="text-2xl font-extrabold text-slate-900 leading-none" id="statPartialMatch">0</div><div class="text-xs font-medium text-slate-500 mt-1">Kısmen Uygun</div></div>
+                    </div>
+                    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center gap-3 col-span-2 sm:col-span-1">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-50 text-brand-600 flex items-center justify-center text-lg shrink-0"><i class="fa-solid fa-briefcase"></i></div>
+                        <div><div class="text-2xl font-extrabold text-slate-900 leading-none" id="statTotalJobs">0</div><div class="text-xs font-medium text-slate-500 mt-1">Toplam Aktif İlan</div></div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-4">
+                    <div class="flex items-center gap-2 overflow-x-auto pb-1" id="categoryTabs">
+                        <button data-category="Tümü" class="tab-btn active whitespace-nowrap px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-slate-900 text-white"><span>Tümü</span><span class="badge px-1.5 py-0.5 text-xs rounded-md bg-white/20 text-white" id="badge-Tümü">0</span></button>
+                        <button data-category="Kamu" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-slate-100 text-slate-700 hover:bg-slate-200"><i class="fa-solid fa-landmark text-xs"></i><span>Kamu</span><span class="badge px-1.5 py-0.5 text-xs rounded-md bg-slate-200 text-slate-700" id="badge-Kamu">0</span></button>
+                        <button data-category="Belediye" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-slate-100 text-slate-700 hover:bg-slate-200"><i class="fa-solid fa-city text-xs"></i><span>Belediye</span><span class="badge px-1.5 py-0.5 text-xs rounded-md bg-slate-200 text-slate-700" id="badge-Belediye">0</span></button>
+                        <button data-category="Özel" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-slate-100 text-slate-700 hover:bg-slate-200"><i class="fa-solid fa-building text-xs"></i><span>Özel</span><span class="badge px-1.5 py-0.5 text-xs rounded-md bg-slate-200 text-slate-700" id="badge-Özel">0</span></button>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between pt-2 border-t border-slate-100">
+                        <div class="relative flex-1">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                            <input id="searchInput" type="text" placeholder="Kurum, pozisyon veya sertifika ara..." class="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-brand-500 focus:ring-2 focus:ring-brand-100 outline-none transition">
+                        </div>
+                        <div class="flex items-center gap-3 flex-wrap sm:flex-nowrap justify-between">
+                            <label class="inline-flex items-center cursor-pointer select-none gap-2 bg-emerald-50/70 border border-emerald-200/80 px-3 py-2 rounded-xl">
+                                <input id="onlyFullMatch" type="checkbox" class="sr-only peer">
+                                <div class="relative w-9 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600"></div>
+                                <span class="text-xs font-semibold text-emerald-800 whitespace-nowrap">Sadece Tam Uygun (%100)</span>
+                            </label>
+                            <select id="sortSelect" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 outline-none">
+                                <option value="matchDesc">Sırala: En Yüksek Uyum</option>
+                                <option value="deadlineAsc">Sırala: Son Başvuru Tarihi</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div id="jobsList" class="space-y-4"></div>
+                <div id="emptyState" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
+                    <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3 text-2xl"><i class="fa-solid fa-filter-circle-xmark"></i></div>
+                    <h3 class="text-base font-bold text-slate-800">Kriterlerine uygun ilan bulunamadı</h3>
+                    <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">Arama kelimesini temizlemeyi, "Sadece Tam Uygun" filtresini kapatmayı veya şehir tercihini "Tümü" yapmayı dene.</p>
+                </div>
+            </section>
+        </div>
+    </main>
+    <footer class="bg-white border-t border-slate-200 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <p><strong>KariyerEşleş</strong> Prototipi &bull; Firebase Hosting &amp; Firestore entegrasyonuna hazır tek dosya mimari.</p>
+            <p>Not: İlan verileri ve başvuru bağlantıları test/demo amaçlıdır.</p>
+        </div>
+    </footer>
+    <div id="jobModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden fade-in">
+            <div class="p-5 sm:p-6 border-b border-slate-100 flex items-start justify-between gap-4 bg-slate-50/70">
+                <div class="space-y-1">
+                    <div class="flex items-center gap-2 flex-wrap" id="modalBadges"></div>
+                    <h3 class="text-xl font-extrabold text-slate-900" id="modalTitle">İlan Başlığı</h3>
+                    <p class="text-sm font-medium text-slate-600" id="modalInstitution">Kurum Adı</p>
+                </div>
+                <button id="closeJobModal" class="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-500 hover:text-slate-800 hover:bg-slate-100 flex items-center justify-center transition shrink-0"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="p-5 sm:p-6 overflow-y-auto space-y-5 flex-1">
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70"><span class="text-slate-500 block mb-0.5">Şehir</span><span class="font-bold text-slate-800" id="modalCity">-</span></div>
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70"><span class="text-slate-500 block mb-0.5">Son Başvuru</span><span class="font-bold text-rose-600" id="modalDeadline">-</span></div>
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 col-span-2 sm:col-span-1"><span class="text-slate-500 block mb-0.5">Kaynak</span><span class="font-bold text-slate-800" id="modalSource">-</span></div>
+                </div>
+                <div><h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">İlan Özeti</h4><p class="text-sm text-slate-700 leading-relaxed" id="modalDesc">-</p></div>
+                <div><h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2.5">Şart &amp; Uyumluluk Analizin</h4><div class="space-y-2" id="modalChecklist"></div></div>
+                <div class="p-4 rounded-xl bg-indigo-50/60 border border-indigo-100">
+                    <h4 class="text-xs font-bold text-indigo-900 uppercase tracking-wider mb-2"><i class="fa-solid fa-folder-open mr-1.5"></i>Başvuru İçin İstenen Belgeler</h4>
+                    <ul class="text-sm text-indigo-950/90 space-y-1.5 list-disc list-inside" id="modalDocuments"></ul>
+                </div>
+            </div>
+            <div class="p-4 sm:p-5 border-t border-slate-100 bg-slate-50 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <span class="text-xs text-slate-500" id="modalMatchSummary">Uyum oranı hesaplandı</span>
+                <div class="flex items-center gap-2 w-full sm:w-auto">
+                    <button id="modalCloseBtn" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 text-sm font-semibold hover:bg-slate-50 transition">Kapat</button>
+                    <button id="modalApplyBtn" class="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition flex items-center justify-center gap-2 shadow-sm"><span>Başvuru Sayfasına Git</span><i class="fa-solid fa-arrow-up-right-from-square text-xs"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="notifModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden fade-in">
+            <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center"><i class="fa-solid fa-bell"></i></div>
+                    <div><h3 class="text-lg font-bold text-slate-900 leading-tight">Bildirimlerim</h3><p class="text-[11px] font-medium text-slate-500">Kişisel uyarı tercihlerin</p></div>
+                </div>
+                <button id="closeNotifModal" class="text-slate-400 hover:text-slate-700 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="p-5 space-y-4 max-h-[80vh] overflow-y-auto">
+                <label class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-brand-50/70 border border-brand-200 cursor-pointer">
+                    <div class="flex items-start gap-2.5">
+                        <i class="fa-solid fa-user-lock text-brand-600 mt-0.5"></i>
+                        <div><div class="text-sm font-bold text-brand-900" id="notifUserOnlyLabel">Sadece benim için bildirim al</div><div class="text-[11px] text-brand-700">Diğer kullanıcıların profilleri bildirimlerinizi etkilemez.</div></div>
+                    </div>
+                    <input id="notifEnabledToggle" type="checkbox" checked class="w-4 h-4 accent-brand-600 shrink-0">
+                </label>
+                <div>
+                    <label for="notifFrequency" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Bildirim Sıklığı</label>
+                    <select id="notifFrequency" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 outline-none">
+                        <option value="instant">Anlık (Yeni ilan düştüğünde)</option>
+                        <option value="daily_09">Günlük Özet (Her sabah 09:00)</option>
+                        <option value="daily_18">Günlük Özet (Her akşam 18:00)</option>
+                        <option value="weekly">Haftalık Özet (Pazartesi 09:00)</option>
+                    </select>
+                </div>
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label for="notifMinMatch" class="text-xs font-bold text-slate-600 uppercase tracking-wider">Minimum Uyum Oranı</label>
+                        <span id="notifMinMatchLabel" class="text-xs font-extrabold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-md">%70 ve üzeri</span>
+                    </div>
+                    <input id="notifMinMatch" type="range" min="40" max="100" step="5" value="70" class="w-full accent-brand-600 cursor-pointer">
+                </div>
+                <div>
+                    <span class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Takip Edilecek Kategoriler</span>
+                    <div class="grid grid-cols-3 gap-2">
+                        <label class="flex items-center justify-center gap-1.5 p-2 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 text-xs font-semibold text-slate-700"><input id="notifCatKamu" type="checkbox" checked class="accent-brand-600"><span>Kamu</span></label>
+                        <label class="flex items-center justify-center gap-1.5 p-2 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 text-xs font-semibold text-slate-700"><input id="notifCatBelediye" type="checkbox" checked class="accent-brand-600"><span>Belediye</span></label>
+                        <label class="flex items-center justify-center gap-1.5 p-2 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 text-xs font-semibold text-slate-700"><input id="notifCatOzel" type="checkbox" checked class="accent-brand-600"><span>Özel</span></label>
+                    </div>
+                </div>
+                <div class="space-y-2">
+                    <span class="block text-xs font-bold text-slate-600 uppercase tracking-wider">Bildirim Kanalları</span>
+                    <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50">
+                        <div class="flex items-center gap-3"><i class="fa-solid fa-globe text-brand-600 text-lg"></i><div><div class="text-sm font-semibold text-slate-800">Tarayıcı Bildirimi (FCM)</div><div class="text-xs text-slate-500">Anlık masaüstü/mobil bildirim</div></div></div>
+                        <input id="notifChBrowser" type="checkbox" checked class="w-4 h-4 accent-brand-600">
+                    </label>
+                    <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50">
+                        <div class="flex items-center gap-3"><i class="fa-brands fa-telegram text-sky-500 text-xl"></i><div><div class="text-sm font-semibold text-slate-800">Telegram Botu</div><div class="text-xs text-slate-500">Kişisel Telegram mesajı</div></div></div>
+                        <input id="notifChTelegram" type="checkbox" class="w-4 h-4 accent-brand-600">
+                    </label>
+                    <div id="telegramChatIdWrapper" class="pl-2 pr-1">
+                        <label for="notifTelegramChatId" class="block text-[11px] font-bold text-slate-600 mb-1">Telegram Chat ID</label>
+                        <input id="notifTelegramChatId" type="text" placeholder="Örn: 1193615276 (@userinfobot'tan alınır)" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-800 focus:border-sky-500 focus:ring-2 focus:ring-sky-100 outline-none transition">
+                    </div>
+                    <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50">
+                        <div class="flex items-center gap-3"><i class="fa-regular fa-envelope text-emerald-600 text-lg"></i><div><div class="text-sm font-semibold text-slate-800">E-posta</div><div class="text-xs text-slate-500">Son başvuru hatırlatmaları</div></div></div>
+                        <input id="notifChEmail" type="checkbox" checked class="w-4 h-4 accent-brand-600">
+                    </label>
+                </div>
+                <button id="saveNotifBtn" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">Tercihleri Kaydet</button>
+            </div>
+        </div>
+    </div>
+    <div id="authModal" class="fixed inset-0 z-[55] hidden items-center justify-center p-4 bg-slate-900/75 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden fade-in">
+            <div class="p-6 bg-gradient-to-br from-brand-600 to-indigo-800 text-white text-center">
+                <div class="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-center mx-auto mb-3 text-2xl"><i class="fa-solid fa-user-shield"></i></div>
+                <h3 class="text-xl font-extrabold tracking-tight">KariyerEşleş'e Hoş Geldiniz</h3>
+                <p class="text-xs sm:text-sm text-indigo-100 mt-1">İsim ve soyisminizle kendi izole profilinizi oluşturun veya mevcut profilinize giriş yapın.</p>
+            </div>
+            <div class="p-6 space-y-4">
+                <form id="authForm" class="space-y-3">
+                    <div>
+                        <label for="authFullName" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Ad Soyad</label>
+                        <input id="authFullName" type="text" required placeholder="Örn: Ayşe Yılmaz" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 outline-none transition">
+                    </div>
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition flex items-center justify-center gap-2 shadow-sm"><i class="fa-solid fa-right-to-bracket"></i><span>Profilimle Devam Et / Kayıt Ol</span></button>
+                </form>
+                <p class="text-[11px] text-slate-400 text-center leading-relaxed pt-1"><i class="fa-solid fa-lock mr-1"></i>Her kullanıcı yalnızca kendi girdiği KPSS, sertifika, ehliyet ve bildirim tercihlerini görüntüler.</p>
+            </div>
+        </div>
+    </div>
+    <div id="toast" class="fixed bottom-5 right-5 z-[60] hidden items-center gap-3 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl text-sm font-medium fade-in max-w-sm">
+        <i class="fa-solid fa-circle-check text-emerald-400 text-lg"></i><span id="toastMsg">İşlem başarılı</span>
+    </div>
+    <script>
+        const USERS_STORAGE_KEY = 'kariyeresles_users_v2';
+        const ACTIVE_USER_KEY = 'kariyeresles_active_user_v2';
+        const LICENSES = ['B', 'C', 'D', 'E'];
+        const CERTIFICATE_CATEGORIES = [
+            { name: 'Muhasebe & ERP', items: ['Bilgisayarlı Muhasebe', 'Netsis / Mikro', 'Logo Tiger / Go', 'Ön Muhasebe ve Cari Takip', 'E-Fatura & E-Defter'] },
+            { name: 'Bilişim & Ofis', items: ['Bilgisayar İşletmenliği (163 Saat)', 'İleri Excel', 'On Parmak Klavye', 'Web Tasarım & HTML', 'Grafik Tasarım (Photoshop/Canva)'] },
+            { name: 'Ulaştırma & Lojistik', items: ['SRC 1', 'SRC 2', 'SRC 3', 'SRC 4', 'Psikoteknik Belgesi', 'Forklift Operatörlüğü'] },
+            { name: 'Teknik & İş Makineleri', items: ['Zemin Temizleme Aracı', 'Tırtıllı İş Makineleri', 'Kaynakçılık (MESYEB)', 'Elektrik Tesisat ve Pano', 'Doğalgaz İç Tesisat'] },
+            { name: 'Sağlık, Bakım & Eğitim', items: ['Gıda Hijyeni', 'Hasta ve Yaşlı Bakımı', 'Yaşam Koçluğu', 'İlk Yardım Sertifikası', 'Çocuk Gelişimi & Bakımı'] },
+            { name: 'Güvenlik & Diğer', items: ['Özel Güvenlik Kartı', 'İş Sağlığı ve Güvenliği (İSG)', 'Yangın Eğitimi', 'Aşçılık Kalfalık / Ustalık'] }
+        ];
+        const EDUCATION_RANK = { 'ortaogretim': 1, 'onlisans': 2, 'lisans': 3 };
+        const EDUCATION_LABEL = { 'ortaogretim': 'Ortaöğretim / Lise', 'onlisans': 'Önlisans', 'lisans': 'Lisans' };
+        const DEPARTMENT_LABEL = { 'genel': 'Genel / 2001 / Fark Etmez', 'muhasebe': 'Muhasebe ve Finansman', 'isletme': 'İşletme / İktisat', 'bilgisayar': 'Bilgisayar / Bilişim', 'saglik': 'Sağlık / Hasta Bakım', 'sofor': 'Şoför / Destek Personeli', 'buro': 'Büro Personeli', 'zabita': 'Zabıta / Koruma & Güvenlik', 'muhendislik': 'Mühendislik / Teknik' };
+        const HISTORICAL_CUTOFFS = {
+            ortaogretim: {
+                genel: [{ period: '2023/2 Merkezi (2001)', min: 76.40, max: 81.20 }, { period: '2024/2 Merkezi (2001)', min: 77.15, max: 82.05 }, { period: '2025/1 Merkezi (2001)', min: 78.30, max: 83.10 }],
+                muhasebe: [{ period: '2023/2 Merkezi', min: 65.10, max: 69.40 }, { period: '2024/2 Merkezi', min: 66.85, max: 71.20 }, { period: '2025/1 Merkezi', min: 68.10, max: 72.50 }],
+                isletme: [{ period: '2023/2 Merkezi', min: 67.20, max: 71.00 }, { period: '2024/2 Merkezi', min: 68.45, max: 72.80 }, { period: '2025/1 Merkezi', min: 69.10, max: 73.40 }],
+                bilgisayar: [{ period: '2023/2 Merkezi', min: 69.50, max: 74.10 }, { period: '2024/2 Merkezi', min: 70.80, max: 75.30 }, { period: '2025/1 Merkezi', min: 71.60, max: 76.20 }],
+                saglik: [{ period: '2023/2 Sağlık Bak. 4/B', min: 64.20, max: 70.50 }, { period: '2024/2 Sağlık Bak. 4/B', min: 65.90, max: 71.80 }, { period: '2025/1 Sağlık Bak. 4/B', min: 66.40, max: 72.10 }],
+                sofor: [{ period: '2023 Bakanlık 4/B', min: 61.50, max: 66.80 }, { period: '2024 Bakanlık 4/B', min: 62.40, max: 67.50 }, { period: '2025/1 Destek / Şoför', min: 63.80, max: 68.90 }],
+                buro: [{ period: '2023/2 Sözleşmeli Büro', min: 68.10, max: 73.00 }, { period: '2024/2 Sözleşmeli Büro', min: 69.40, max: 74.20 }, { period: '2025/1 Sözleşmeli Büro', min: 70.20, max: 75.10 }],
+                zabita: [{ period: '2023/2 Koruma & Güv.', min: 62.80, max: 67.90 }, { period: '2024/2 Koruma & Güv.', min: 64.10, max: 69.20 }, { period: '2025/1 Zabıta / Koruma', min: 65.30, max: 70.40 }],
+                muhendislik: [{ period: '2023/2 Teknisyen', min: 67.00, max: 72.40 }, { period: '2024/2 Teknisyen', min: 68.20, max: 73.60 }, { period: '2025/1 Teknisyen', min: 69.50, max: 74.80 }]
+            },
+            onlisans: {
+                genel: [{ period: '2023/2 Merkezi (3001)', min: 78.20, max: 83.40 }, { period: '2024/2 Merkezi (3001)', min: 79.40, max: 84.10 }, { period: '2025/1 Merkezi (3001)', min: 80.15, max: 85.00 }],
+                muhasebe: [{ period: '2023/2 Merkezi', min: 71.40, max: 76.20 }, { period: '2024/2 Merkezi', min: 72.80, max: 77.50 }, { period: '2025/1 Merkezi', min: 73.50, max: 78.10 }],
+                isletme: [{ period: '2023/2 Merkezi', min: 72.10, max: 76.80 }, { period: '2024/2 Merkezi', min: 73.40, max: 78.20 }, { period: '2025/1 Merkezi', min: 74.20, max: 79.00 }],
+                bilgisayar: [{ period: '2023/2 Tekniker', min: 73.80, max: 78.90 }, { period: '2024/2 Tekniker', min: 74.60, max: 79.70 }, { period: '2025/1 Tekniker', min: 75.40, max: 80.50 }],
+                saglik: [{ period: '2023/2 Sağlık Bak. 4/B', min: 69.80, max: 75.40 }, { period: '2024/2 Sağlık Bak. 4/B', min: 71.20, max: 76.80 }, { period: '2025/1 Sağlık Bak. 4/B', min: 72.10, max: 77.60 }],
+                sofor: [{ period: '2023 Bakanlık 4/B', min: 64.90, max: 69.80 }, { period: '2024 Bakanlık 4/B', min: 66.10, max: 70.90 }, { period: '2025/1 Destek / Şoför', min: 67.20, max: 71.80 }],
+                buro: [{ period: '2023/2 Sözleşmeli Büro', min: 73.20, max: 78.10 }, { period: '2024/2 Sözleşmeli Büro', min: 74.50, max: 79.30 }, { period: '2025/1 Sözleşmeli Büro', min: 75.10, max: 80.20 }],
+                zabita: [{ period: '2023/2 Koruma & Güv.', min: 67.50, max: 72.60 }, { period: '2024/2 Koruma & Güv.', min: 68.80, max: 73.90 }, { period: '2025/1 Zabıta / Koruma', min: 69.60, max: 74.80 }],
+                muhendislik: [{ period: '2023/2 Tekniker', min: 71.90, max: 77.20 }, { period: '2024/2 Tekniker', min: 73.10, max: 78.40 }, { period: '2025/1 Tekniker', min: 74.00, max: 79.10 }]
+            },
+            lisans: {
+                genel: [{ period: '2023/2 Merkezi (4001)', min: 83.10, max: 88.20 }, { period: '2024/2 Merkezi (4001)', min: 84.05, max: 89.10 }, { period: '2025/1 Merkezi (4001)', min: 84.80, max: 89.90 }],
+                muhasebe: [{ period: '2023/2 Maliye / İİBF', min: 76.20, max: 81.40 }, { period: '2024/2 Maliye / İİBF', min: 77.50, max: 82.80 }, { period: '2025/1 Maliye / İİBF', min: 78.30, max: 83.60 }],
+                isletme: [{ period: '2023/2 Merkezi', min: 77.10, max: 82.00 }, { period: '2024/2 Merkezi', min: 78.40, max: 83.20 }, { period: '2025/1 Merkezi', min: 79.10, max: 84.10 }],
+                bilgisayar: [{ period: '2023/2 Mühendis / Bilişim', min: 79.40, max: 84.90 }, { period: '2024/2 Mühendis / Bilişim', min: 80.20, max: 85.80 }, { period: '2025/1 Mühendis / Bilişim', min: 81.10, max: 86.50 }],
+                saglik: [{ period: '2023/2 Sağlık Bak. 4/B', min: 72.40, max: 78.10 }, { period: '2024/2 Sağlık Bak. 4/B', min: 73.80, max: 79.50 }, { period: '2025/1 Sağlık Bak. 4/B', min: 74.60, max: 80.20 }],
+                sofor: [{ period: '2023 Bakanlık 4/B', min: 68.50, max: 73.40 }, { period: '2024 Bakanlık 4/B', min: 69.80, max: 74.60 }, { period: '2025/1 Destek / Şoför', min: 70.90, max: 75.80 }],
+                buro: [{ period: '2023/2 Sözleşmeli Büro', min: 76.90, max: 81.80 }, { period: '2024/2 Sözleşmeli Büro', min: 78.10, max: 83.00 }, { period: '2025/1 Sözleşmeli Büro', min: 78.90, max: 83.90 }],
+                zabita: [{ period: '2023/2 Zabıta / Koruma', min: 71.20, max: 76.40 }, { period: '2024/2 Zabıta / Koruma', min: 72.60, max: 77.80 }, { period: '2025/1 Zabıta / Koruma', min: 73.40, max: 78.60 }],
+                muhendislik: [{ period: '2023/2 Mühendis', min: 78.80, max: 84.30 }, { period: '2024/2 Mühendis', min: 79.90, max: 85.40 }, { period: '2025/1 Mühendis', min: 80.70, max: 86.20 }]
+            }
+        };
+        const JOBS_DATA = [];
+        const DEFAULT_PROFILE = { education: 'ortaogretim', department: 'genel', kpssType: 'KPSSP94', kpssScore: '', city: 'Tümü', age: '', licenses: [], certificates: [] };
+        const DEFAULT_NOTIFICATIONS = { enabled: true, frequency: 'daily_09', minMatch: 70, categories: { Kamu: true, Belediye: true, Özel: true }, channels: { browser: true, telegram: false, email: true } };
+        let usersDB = {}; let liveJobs = [...JOBS_DATA]; let activeUserId = null; let activeUserName = ''; let userProfile = { ...DEFAULT_PROFILE, licenses: [], certificates: [] }; let userNotifs = JSON.parse(JSON.stringify(DEFAULT_NOTIFICATIONS)); let userTelegramChatId = ''; let certSearchQuery = ''; let activeCategory = 'Tümü'; let onlyFullMatch = false; let searchQuery = ''; let sortBy = 'matchDesc';
+        document.addEventListener('DOMContentLoaded', () => {
+            loadUsersDB(); renderLicenses(); bindEvents();
+            if (activeUserId && usersDB[activeUserId]) { activateUser(activeUserId, false); } else { renderCertificates(); openAuthModal(); updateUI(); }
+        });
+        function normalizeUserId(fullName) { return fullName.trim().toLowerCase().replace(/ı/g,'i').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ş/g,'s').replace(/ö/g,'o').replace(/ç/g,'c').replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,''); }
+        function getInitials(fullName) { const parts = fullName.trim().split(/\s+/); if (!parts.length) return '?'; if (parts.length === 1) return parts[0].substring(0,2).toUpperCase(); return (parts[0][0] + parts[parts.length-1][0]).toUpperCase(); }
+        function renderLicenses() {
+            const c = document.getElementById('licenseContainer');
+            c.innerHTML = LICENSES.map(lic => `<div><input type="checkbox" id="lic-${lic}" value="${lic}" class="chip-checkbox sr-only license-input"><label for="lic-${lic}" class="flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 cursor-pointer hover:border-brand-300 transition select-none"><span>${lic}</span><i class="fa-solid fa-check text-[10px] text-brand-600 opacity-0 scale-50 transition check-icon"></i></label></div>`).join('');
+            document.querySelectorAll('.license-input').forEach(el => el.addEventListener('change', handleProfileChange));
+        }
+        function renderCertificates() {
+            const certContainer = document.getElementById('certificatesContainer');
+            const query = certSearchQuery.trim().toLowerCase();
+            const allPredefined = CERTIFICATE_CATEGORIES.flatMap(c => c.items);
+            const customCerts = userProfile.certificates.filter(c => !allPredefined.includes(c));
+            const sections = [];
+            if (customCerts.length > 0) sections.push({ name: 'Özel Eklediğim Belgeler', items: customCerts, isCustom: true });
+            CERTIFICATE_CATEGORIES.forEach(cat => sections.push({ ...cat, isCustom: false }));
+            const html = sections.map((sec, sIdx) => {
+                const filteredItems = query ? sec.items.filter(item => item.toLowerCase().includes(query)) : sec.items;
+                if (filteredItems.length === 0) return '';
+                const itemsHtml = filteredItems.map((cert, iIdx) => {
+                    const id = `cert-${sIdx}-${iIdx}`;
+                    const checked = userProfile.certificates.includes(cert) ? 'checked' : '';
+                    const escaped = cert.replace(/"/g, '&quot;');
+                    return `<div class="flex items-center gap-1"><input type="checkbox" id="${id}" value="${escaped}" ${checked} class="chip-checkbox sr-only cert-input"><label for="${id}" class="flex-1 flex items-center justify-between py-2 px-3 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-medium text-slate-700 cursor-pointer hover:border-brand-300 transition select-none"><span class="truncate pr-2">${cert}</span><i class="fa-solid fa-circle-check text-brand-600 opacity-0 scale-50 transition check-icon shrink-0"></i></label>${sec.isCustom ? `<button type="button" data-remove-cert="${escaped}" class="p-2 text-rose-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition"><i class="fa-solid fa-trash-can text-xs"></i></button>` : ''}</div>`;
+                }).join('');
+                return `<div><div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5 px-1">${sec.name}</div><div class="space-y-1.5">${itemsHtml}</div></div>`;
+            }).join('');
+            certContainer.innerHTML = html || `<p class="text-xs text-slate-400 text-center py-4">Aramaya uygun sertifika bulunamadı.</p>`;
+            document.querySelectorAll('.cert-input').forEach(el => {
+                el.addEventListener('change', (e) => {
+                    const val = e.target.value;
+                    if (e.target.checked) { if (!userProfile.certificates.includes(val)) userProfile.certificates.push(val); }
+                    else { userProfile.certificates = userProfile.certificates.filter(c => c !== val); }
+                    saveActiveUser(); updateUI();
+                });
+            });
+            document.querySelectorAll('[data-remove-cert]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const val = btn.dataset.removeCert;
+                    userProfile.certificates = userProfile.certificates.filter(c => c !== val);
+                    saveActiveUser(); renderCertificates(); updateUI(); showToast(`"${val}" silindi.`);
+                });
+            });
+        }
+        function bindEvents() {
+            ['education','department','kpssType','city'].forEach(id => document.getElementById(id).addEventListener('change', handleProfileChange));
+            ['kpssScore','userAge'].forEach(id => document.getElementById(id).addEventListener('input', handleProfileChange));
+            document.getElementById('certSearchInput').addEventListener('input', (e) => { certSearchQuery = e.target.value; renderCertificates(); });
+            document.getElementById('btnAddCustomCert').addEventListener('click', addCustomCertificate);
+            document.getElementById('customCertInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addCustomCertificate(); } });
+            document.getElementById('btnSaveProfile').addEventListener('click', () => { if (!activeUserId) { openAuthModal(); return; } handleProfileChange(); showToast('Profil bilgilerin kaydedildi!'); });
+            document.getElementById('btnResetProfile').addEventListener('click', resetProfile);
+            document.getElementById('btnSwitchUser').addEventListener('click', openAuthModal);
+            document.getElementById('btnNewUserBanner').addEventListener('click', openAuthModal);
+            document.getElementById('authForm').addEventListener('submit', (e) => { e.preventDefault(); const n = document.getElementById('authFullName').value.trim(); if (!n) return; registerOrSignIn(n); document.getElementById('authFullName').value = ''; });
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => { activeCategory = btn.dataset.category; updateTabStyles(); renderJobs(); }));
+            document.getElementById('onlyFullMatch').addEventListener('change', (e) => { onlyFullMatch = e.target.checked; renderJobs(); });
+            document.getElementById('searchInput').addEventListener('input', (e) => { searchQuery = e.target.value.trim().toLowerCase(); renderJobs(); });
+            document.getElementById('sortSelect').addEventListener('change', (e) => { sortBy = e.target.value; renderJobs(); });
+            document.getElementById('closeJobModal').addEventListener('click', closeJobModal);
+            document.getElementById('modalCloseBtn').addEventListener('click', closeJobModal);
+            document.getElementById('jobModal').addEventListener('click', (e) => { if (e.target.id === 'jobModal') closeJobModal(); });
+            document.getElementById('modalApplyBtn').addEventListener('click', () => { if (window.currentModalJobUrl && window.currentModalJobUrl.startsWith('http')) { window.open(window.currentModalJobUrl, '_blank', 'noopener,noreferrer'); } else { showToast('Bu ilan için resmî bağlantı bulunmuyor.'); } closeJobModal(); });
+            document.getElementById('btnOpenNotifications').addEventListener('click', () => { if (!activeUserId) { openAuthModal(); return; } applyNotifsToModal(); document.getElementById('notifModal').classList.remove('hidden'); document.getElementById('notifModal').classList.add('flex'); });
+            document.getElementById('closeNotifModal').addEventListener('click', closeNotifModal);
+            document.getElementById('notifModal').addEventListener('click', (e) => { if (e.target.id === 'notifModal') closeNotifModal(); });
+            document.getElementById('notifMinMatch').addEventListener('input', (e) => { document.getElementById('notifMinMatchLabel').textContent = `%${e.target.value} ve üzeri`; });
+            document.getElementById('saveNotifBtn').addEventListener('click', saveNotifsFromModal);
+        }
+        function addCustomCertificate() {
+            const input = document.getElementById('customCertInput'); const val = input.value.trim(); if (!val) return;
+            if (!userProfile.certificates.includes(val)) { userProfile.certificates.push(val); saveActiveUser(); renderCertificates(); updateUI(); showToast(`"${val}" eklendi.`); }
+            input.value = '';
+        }
+        function loadUsersDB() { try { const r = localStorage.getItem(USERS_STORAGE_KEY); usersDB = r ? JSON.parse(r) : {}; activeUserId = localStorage.getItem(ACTIVE_USER_KEY) || null; } catch (e) { usersDB = {}; activeUserId = null; } }
+        function persistUsersDB() { try { localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(usersDB)); if (activeUserId) localStorage.setItem(ACTIVE_USER_KEY, activeUserId); } catch (e) {} }
+        function registerOrSignIn(fullName) {
+            const id = normalizeUserId(fullName); if (!id) return;
+            const isNew = !usersDB[id];
+            if (isNew) { usersDB[id] = { id, fullName: fullName.trim(), profile: { ...DEFAULT_PROFILE, licenses: [], certificates: [] }, notifications: JSON.parse(JSON.stringify(DEFAULT_NOTIFICATIONS)) }; }
+            activateUser(id, true); closeAuthModal(); showToast(isNew ? `Hoş geldin ${fullName}!` : `Tekrar hoş geldin ${usersDB[id].fullName}!`);
+        }
+        function activateUser(id, shouldSave = true) {
+            if (!usersDB[id]) return;
+            activeUserId = id; activeUserName = usersDB[id].fullName; userTelegramChatId = usersDB[id].telegramChatId || '';
+            userProfile = { ...DEFAULT_PROFILE, ...(usersDB[id].profile || {}), licenses: [...((usersDB[id].profile && usersDB[id].profile.licenses) || [])], certificates: [...((usersDB[id].profile && usersDB[id].profile.certificates) || [])] };
+            userNotifs = { ...JSON.parse(JSON.stringify(DEFAULT_NOTIFICATIONS)), ...(usersDB[id].notifications || {}) };
+            if (shouldSave) persistUsersDB();
+            const pill = document.getElementById('activeUserPill'); pill.classList.remove('hidden'); pill.classList.add('flex');
+            document.getElementById('activeUserInitials').textContent = getInitials(activeUserName);
+            document.getElementById('activeUserNameHeader').textContent = activeUserName;
+            document.getElementById('profileOwnerLabel').textContent = activeUserName;
+            applyProfileToForm(); renderCertificates(); updateUI();
+        }
+        function saveActiveUser() {
+            if (!activeUserId) return;
+            usersDB[activeUserId] = { id: activeUserId, fullName: activeUserName, telegramChatId: userTelegramChatId, profile: { ...userProfile }, notifications: { ...userNotifs } };
+            persistUsersDB();
+            if (typeof window.syncUserToFirestore === 'function') window.syncUserToFirestore(usersDB[activeUserId]);
+            document.getElementById('lastSavedText').textContent = `Kaydedildi: ${new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}`;
+        }
+        function handleProfileChange() {
+            userProfile = { ...userProfile, education: document.getElementById('education').value, department: document.getElementById('department').value, kpssType: document.getElementById('kpssType').value, kpssScore: document.getElementById('kpssScore').value, city: document.getElementById('city').value, age: document.getElementById('userAge').value, licenses: Array.from(document.querySelectorAll('.license-input:checked')).map(el => el.value) };
+            saveActiveUser(); updateUI();
+        }
+        function resetProfile() { userProfile = { ...DEFAULT_PROFILE, licenses: [], certificates: [] }; applyProfileToForm(); renderCertificates(); saveActiveUser(); updateUI(); showToast('Profil sıfırlandı.'); }
+        function applyProfileToForm() {
+            document.getElementById('education').value = userProfile.education; document.getElementById('department').value = userProfile.department; document.getElementById('kpssType').value = userProfile.kpssType; document.getElementById('kpssScore').value = userProfile.kpssScore; document.getElementById('city').value = userProfile.city; document.getElementById('userAge').value = userProfile.age || '';
+            document.querySelectorAll('.license-input').forEach(el => { el.checked = userProfile.licenses.includes(el.value); });
+        }
+        function applyNotifsToModal() {
+            document.getElementById('notifUserOnlyLabel').textContent = `Sadece ${activeUserName || 'benim'} için bildirim al`;
+            document.getElementById('notifEnabledToggle').checked = userNotifs.enabled !== false;
+            document.getElementById('notifFrequency').value = userNotifs.frequency || 'daily_09';
+            document.getElementById('notifMinMatch').value = userNotifs.minMatch ?? 70;
+            document.getElementById('notifMinMatchLabel').textContent = `%${userNotifs.minMatch ?? 70} ve üzeri`;
+            document.getElementById('notifCatKamu').checked = userNotifs.categories?.Kamu !== false;
+            document.getElementById('notifCatBelediye').checked = userNotifs.categories?.Belediye !== false;
+            document.getElementById('notifCatOzel').checked = userNotifs.categories?.Özel !== false;
+            document.getElementById('notifChBrowser').checked = userNotifs.channels?.browser !== false;
+            document.getElementById('notifChTelegram').checked = !!userNotifs.channels?.telegram;
+            document.getElementById('notifTelegramChatId').value = userTelegramChatId || '';
+            document.getElementById('notifChEmail').checked = userNotifs.channels?.email !== false;
+        }
+        function saveNotifsFromModal() {
+            userTelegramChatId = document.getElementById('notifTelegramChatId').value.trim();
+            userNotifs = { enabled: document.getElementById('notifEnabledToggle').checked, frequency: document.getElementById('notifFrequency').value, minMatch: Number(document.getElementById('notifMinMatch').value), categories: { Kamu: document.getElementById('notifCatKamu').checked, Belediye: document.getElementById('notifCatBelediye').checked, Özel: document.getElementById('notifCatOzel').checked }, channels: { browser: document.getElementById('notifChBrowser').checked, telegram: document.getElementById('notifChTelegram').checked, email: document.getElementById('notifChEmail').checked } };
+            saveActiveUser(); closeNotifModal(); showToast(`Bildirim tercihlerin kaydedildi!`);
+        }
+        function openAuthModal() { document.getElementById('authModal').classList.remove('hidden'); document.getElementById('authModal').classList.add('flex'); }
+        function closeAuthModal() { document.getElementById('authModal').classList.add('hidden'); document.getElementById('authModal').classList.remove('flex'); }
+        function evaluateJobMatch(job, profile) {
+            const checks = [];
+            const eduMet = (EDUCATION_RANK[profile.education] || 1) >= (EDUCATION_RANK[job.minEducation] || 1);
+            checks.push({ label: `Eğitim: ${EDUCATION_LABEL[job.minEducation] || job.minEducation}`, met: eduMet, detail: eduMet ? 'Eğitim düzeyiniz yeterli.' : 'Eğitim düzeyi yetersiz.' });
+            const allowedDepts = job.allowedDepartments || ['genel'];
+            const deptMet = allowedDepts.includes('genel') || allowedDepts.includes(profile.department);
+            checks.push({ label: allowedDepts.includes('genel') ? 'Bölüm: Fark Etmez' : `Bölüm: ${allowedDepts.map(d => DEPARTMENT_LABEL[d] || d).join(' / ')}`, met: deptMet, detail: deptMet ? 'Bölümünüz uygun.' : 'Bölümünüz uyuşmuyor.' });
+            if (job.kpssRequired) {
+                const userScore = parseFloat(profile.kpssScore);
+                const kpssMet = profile.kpssType === job.kpssType && !isNaN(userScore) && userScore >= job.minKpssScore;
+                checks.push({ label: `${job.kpssType}: ${job.minKpssScore.toFixed(2)}+`, met: kpssMet, detail: kpssMet ? 'KPSS şartı sağlanıyor.' : 'KPSS puan türü veya puan yetersiz.' });
+            }
+            const cityMet = !profile.city || profile.city === 'Tümü' || profile.city === job.city;
+            checks.push({ label: `Şehir: ${job.city}`, met: cityMet, detail: cityMet ? 'Şehir uygun.' : `İlan ${job.city} ilinde.` });
+            (job.requiredLicenses || []).forEach(l => { const m = (profile.licenses || []).includes(l); checks.push({ label: `${l} Ehliyet`, met: m, detail: m ? 'Ehliyetiniz mevcut.' : `${l} ehliyeti gerekli.` }); });
+            (job.requiredCertificates || []).forEach(c => { const m = (profile.certificates || []).includes(c); checks.push({ label: c, met: m, detail: m ? 'Belgeniz ekli.' : `${c} belgesi eksik.` }); });
+            if (job.maxAge || job.minAge) {
+                const uAge = parseInt(profile.age, 10); const hasAge = !isNaN(uAge);
+                let ageMet = hasAge;
+                if (hasAge && job.maxAge && uAge > job.maxAge) ageMet = false;
+                if (hasAge && job.minAge && uAge < job.minAge) ageMet = false;
+                const txt = job.minAge && job.maxAge ? `${job.minAge}-${job.maxAge} yaş` : (job.maxAge ? `En fazla ${job.maxAge} yaş` : `En az ${job.minAge} yaş`);
+                checks.push({ label: `Yaş: ${txt}`, met: ageMet, detail: ageMet ? `Yaşınız (${uAge}) uygun.` : (!hasAge ? 'Yaşınızı girin.' : `Yaşınız (${uAge}) ${txt} sınırına uymuyor.`) });
+            }
+            const total = checks.length; const metCount = checks.filter(c => c.met).length; const matchPercent = total > 0 ? Math.round((metCount / total) * 100) : 100;
+            return { checks, total, metCount, missingCount: total - metCount, matchPercent, status: matchPercent === 100 ? 'full' : (matchPercent >= 60 ? 'partial' : 'missing'), statusLabel: matchPercent === 100 ? 'Tam Uygun' : (matchPercent >= 60 ? 'Kısmen Uygun' : 'Şartlar Eksik') };
+        }
+        function getHistoricalCutoffBadge(userScore, cutoffMin) {
+            if (isNaN(userScore) || userScore <= 0) return { cls: 'bg-slate-100 text-slate-600 border-slate-200', text: 'Puan girilmedi' };
+            const diff = userScore - cutoffMin;
+            if (diff >= 0) return { cls: 'bg-emerald-50 text-emerald-700 border-emerald-200', text: `Tabanın üzerinde (+${diff.toFixed(2)})` };
+            if (diff >= -3) return { cls: 'bg-amber-50 text-amber-700 border-amber-200', text: `Sınırda (${diff.toFixed(2)})` };
+            return { cls: 'bg-rose-50 text-rose-700 border-rose-200', text: 'Tabanın altında' };
+        }
+        function renderHistoricalCutoffs() {
+            const listEl = document.getElementById('historicalCutoffsList'); if (!listEl) return;
+            const eduMap = HISTORICAL_CUTOFFS[userProfile.education || 'ortaogretim'] || HISTORICAL_CUTOFFS.ortaogretim;
+            const records = eduMap[userProfile.department || 'genel'] || eduMap.genel;
+            const userScore = parseFloat(userProfile.kpssScore);
+            listEl.innerHTML = records.map(r => { const b = getHistoricalCutoffBadge(userScore, r.min); return `<div class="bg-white rounded-lg border border-slate-200/80 px-2.5 py-2 space-y-1"><div class="flex items-center justify-between gap-2 text-[11px]"><span class="font-semibold text-slate-700 truncate">${r.period}</span><span class="font-extrabold text-slate-900 shrink-0">${r.min.toFixed(2)}–${r.max.toFixed(2)}</span></div><div class="flex items-center justify-end"><span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${b.cls}">${b.text}</span></div></div>`; }).join('');
+        }
+        function updateUI() {
+            const scoreVal = parseFloat(userProfile.kpssScore); const scoreBadge = document.getElementById('scoreBadge');
+            if (!isNaN(scoreVal) && scoreVal > 0) { scoreBadge.textContent = `${userProfile.kpssType}: ${scoreVal.toFixed(2)}`; scoreBadge.className = 'text-xs font-bold px-2 py-0.5 rounded-md bg-indigo-50 border border-indigo-200 text-brand-700'; }
+            else { scoreBadge.textContent = 'Puan girilmedi'; scoreBadge.className = 'text-xs font-bold px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-500'; }
+            document.getElementById('certCount').textContent = `${userProfile.certificates.length} seçili`;
+            renderHistoricalCutoffs(); renderJobs();
+        }
+        function updateTabStyles() {
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                const isActive = btn.dataset.category === activeCategory; const badge = btn.querySelector('.badge');
+                btn.className = isActive ? 'tab-btn active whitespace-nowrap px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-slate-900 text-white shadow-sm' : 'tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-slate-100 text-slate-700 hover:bg-slate-200';
+                if (badge) badge.className = isActive ? 'badge px-1.5 py-0.5 text-xs rounded-md bg-white/20 text-white' : 'badge px-1.5 py-0.5 text-xs rounded-md bg-slate-200 text-slate-700';
+            });
+        }
+        function renderJobs() {
+            const evaluated = liveJobs.map(job => ({ ...job, match: evaluateJobMatch(job, userProfile) }));
+            document.getElementById('statFullMatch').textContent = evaluated.filter(j => j.match.status === 'full').length;
+            document.getElementById('statPartialMatch').textContent = evaluated.filter(j => j.match.status === 'partial').length;
+            document.getElementById('statTotalJobs').textContent = evaluated.length;
+            ['Tümü', 'Kamu', 'Belediye', 'Özel'].forEach(cat => { const el = document.getElementById(`badge-${cat}`); if (el) el.textContent = cat === 'Tümü' ? evaluated.length : evaluated.filter(j => j.category === cat).length; });
+            let filtered = evaluated.filter(job => {
+                if (activeCategory !== 'Tümü' && job.category !== activeCategory) return false;
+                if (onlyFullMatch && job.match.matchPercent !== 100) return false;
+                if (searchQuery && !`${job.institution} ${job.title} ${job.city} ${job.source} ${job.requiredCertificates.join(' ')}`.toLowerCase().includes(searchQuery)) return false;
+                return true;
+            });
+            filtered.sort((a, b) => sortBy === 'matchDesc' ? (b.match.matchPercent - a.match.matchPercent) : (new Date(a.deadline) - new Date(b.deadline)));
+            const listEl = document.getElementById('jobsList'); const emptyEl = document.getElementById('emptyState');
+            if (filtered.length === 0) { listEl.innerHTML = ''; emptyEl.classList.remove('hidden'); return; }
+            emptyEl.classList.add('hidden');
+            listEl.innerHTML = filtered.map(job => createJobCardHTML(job)).join('');
+            document.querySelectorAll('.btn-job-detail').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const jobId = String(btn.dataset.id);
+                    const found = evaluated.find(j => String(j.id) === jobId);
+                    if (found) openJobModal(found);
+                });
+            });
+        }
+        function createJobCardHTML(job) {
+            const { match } = job;
+            const catStyles = { 'Kamu': 'bg-blue-50 text-blue-700 border-blue-200', 'Belediye': 'bg-teal-50 text-teal-700 border-teal-200', 'Özel': 'bg-purple-50 text-purple-700 border-purple-200' };
+            const statusStyles = { 'full': 'bg-emerald-50 text-emerald-700 border-emerald-200', 'partial': 'bg-amber-50 text-amber-700 border-amber-200', 'missing': 'bg-rose-50 text-rose-700 border-rose-200' };
+            const progressBarColors = { 'full': 'bg-emerald-500', 'partial': 'bg-amber-500', 'missing': 'bg-rose-400' };
+            const pillsHTML = match.checks.map(chk => chk.met ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/80"><i class="fa-solid fa-check text-[10px]"></i> ${chk.label}</span>` : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200/80"><i class="fa-solid fa-xmark text-[10px]"></i> ${chk.label}</span>`).join('');
+            return `<article class="bg-white rounded-2xl border border-slate-200 hover:border-brand-300 shadow-sm hover:shadow-md transition p-5 fade-in"><div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3"><div class="space-y-1.5 flex-1"><div class="flex items-center gap-2 flex-wrap"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border ${catStyles[job.category] || catStyles.Kamu}">${job.category}</span><span class="text-xs font-medium text-slate-500"><i class="fa-solid fa-location-dot text-slate-400"></i> ${job.city}</span><span class="text-xs font-medium text-slate-500"><i class="fa-regular fa-calendar text-slate-400"></i> ${job.deadline}</span><span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">${job.source}</span></div><h3 class="text-base sm:text-lg font-bold text-slate-900 leading-snug">${job.title}</h3><p class="text-sm font-medium text-slate-600">${job.institution}</p></div><div class="flex sm:flex-col items-center sm:items-end justify-between gap-1.5 shrink-0"><span class="px-2.5 py-1 rounded-full text-xs font-bold border ${statusStyles[match.status]}">${match.statusLabel}</span><div class="flex items-center gap-2"><div class="w-16 h-1.5 bg-slate-200 rounded-full overflow-hidden"><div class="h-full ${progressBarColors[match.status]}" style="width:${match.matchPercent}%"></div></div><span class="text-xs font-extrabold text-slate-800">%${match.matchPercent}</span></div></div></div><div class="mt-4 pt-3.5 border-t border-slate-100 flex flex-wrap gap-1.5">${pillsHTML}</div><div class="mt-4 flex items-center justify-end"><button type="button" data-id="${job.id}" class="btn-job-detail inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-brand-600 text-white text-xs sm:text-sm font-semibold transition active:scale-95"><span>Şartları &amp; Detayı Gör</span><i class="fa-solid fa-chevron-right text-[10px]"></i></button></div></article>`;
+        }
+        function openJobModal(job) {
+            const { match } = job;
+            document.getElementById('modalBadges').innerHTML = `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700">${job.category}</span><span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-800">Uyum: %${match.matchPercent}</span>`;
+            document.getElementById('modalTitle').textContent = job.title; document.getElementById('modalInstitution').textContent = job.institution; document.getElementById('modalCity').textContent = job.city; document.getElementById('modalDeadline').textContent = job.deadline; document.getElementById('modalSource').textContent = job.source; document.getElementById('modalDesc').textContent = job.description;
+            document.getElementById('modalChecklist').innerHTML = match.checks.map(chk => `<div class="flex items-start gap-3 p-2.5 rounded-xl border ${chk.met ? 'bg-emerald-50/50 border-emerald-200/70' : 'bg-rose-50/50 border-rose-200/70'}"><div class="mt-0.5 w-5 h-5 rounded-full flex items-center justify-center shrink-0 ${chk.met ? 'bg-emerald-500 text-white' : 'bg-rose-500 text-white'}"><i class="fa-solid ${chk.met ? 'fa-check' : 'fa-xmark'} text-[10px]"></i></div><div><div class="text-sm font-semibold text-slate-800">${chk.label}</div><div class="text-xs ${chk.met ? 'text-emerald-700' : 'text-rose-700'}">${chk.detail}</div></div></div>`).join('');
+            document.getElementById('modalDocuments').innerHTML = (job.documents || ['Resmî ilan metninde belirtilen belgeler']).map(d => `<li>${d}</li>`).join('');
+            document.getElementById('modalMatchSummary').textContent = match.missingCount === 0 ? 'Tüm şartları karşılıyorsun!' : `${match.missingCount} adet eksik şart tespit edildi.`;
+            window.currentModalJobUrl = job.url || '';
+            const modal = document.getElementById('jobModal'); modal.classList.remove('hidden'); modal.classList.add('flex');
+        }
+        function closeJobModal() { const m = document.getElementById('jobModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+        function closeNotifModal() { const m = document.getElementById('notifModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+        let toastTimer = null;
+        function showToast(msg) { const t = document.getElementById('toast'); document.getElementById('toastMsg').textContent = msg; t.classList.remove('hidden'); t.classList.add('flex'); if (toastTimer) clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.classList.add('hidden'); t.classList.remove('flex'); }, 3000); }
+    </script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getFirestore, doc, setDoc, collection, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        const firebaseConfig = { apiKey: "AIzaSyDVj8Ux9JpbAhdE8STDiOxedoys5D-7p3E", authDomain: "kariyeresles.firebaseapp.com", projectId: "kariyeresles", storageBucket: "kariyeresles.firebasestorage.app", messagingSenderId: "792129975359", appId: "1:792129975359:web:f4f69c5b0c575883c1f48a", measurementId: "G-ZLPXYCR1HH" };
+        const app = initializeApp(firebaseConfig); const db = getFirestore(app);
+        window.syncUserToFirestore = async function(userData) { if (!userData || !userData.id) return; try { await setDoc(doc(db, 'users', userData.id), { ...userData, updatedAt: serverTimestamp() }, { merge: true }); } catch (e) {} };
+        onSnapshot(collection(db, 'jobs'), (snapshot) => {
+            if (snapshot.empty) return;
+            const fetched = [];
+            snapshot.forEach((docSnap) => {
+                const d = docSnap.data();
+                fetched.push({ id: docSnap.id, category: d.category || 'Kamu', institution: d.institution || 'Resmî Kurum', title: d.title || 'İlan Başlığı', city: d.city || 'Tümü', deadline: d.deadline || 'Resmî İlanda', source: d.source || 'Resmî Kaynak', url: d.url || '', minEducation: d.minEducation || 'ortaogretim', allowedDepartments: Array.isArray(d.allowedDepartments) ? d.allowedDepartments : ['genel'], kpssRequired: Boolean(d.kpssRequired), kpssType: d.kpssType || 'KPSSP94', minKpssScore: Number(d.minKpssScore || 0), minAge: d.minAge ? Number(d.minAge) : null, maxAge: d.maxAge ? Number(d.maxAge) : null, requiredLicenses: Array.isArray(d.requiredLicenses) ? d.requiredLicenses : [], requiredCertificates: Array.isArray(d.requiredCertificates) ? d.requiredCertificates : [], description: d.description || `${d.institution || 'Resmî kurum'} tarafından yayınlanan güncel ilan.`, documents: Array.isArray(d.documents) && d.documents.length > 0 ? d.documents : ['Resmî ilan sayfasında belirtilen başvuru belgeleri'] });
+            });
+            liveJobs = fetched;
+            if (typeof renderJobs === 'function') renderJobs();
+        });
+    </script>
+</body>
+</html>
