@@ -1,3 +1,4 @@
+```python
 import os
 import re
 import json
@@ -201,17 +202,27 @@ def infer_job_details(title: str, default_category: str = "Kamu") -> dict:
 def fetch_official_site_feed(query: str, label: str, source_domain: str, default_category: str = "Kamu", limit: int = 8) -> list:
     """
     Sadece resmî .gov.tr / .bel.tr sitelerine ait SON 30 GÜN içindeki sayfaları hedefler (when:30d).
-    Böylece süresi dolmuş/kaldırılmış eski ilanlar gelmez.
+    Haber, dolandırıcılık uyarısı ve gazete içeriklerini filtreler.
     """
     jobs = []
     encoded_q = urllib.parse.quote(f"{query} when:30d")
     rss_url = f"https://news.google.com/rss/search?q={encoded_q}&hl=tr&gl=TR&ceid=TR:tr"
+    # Haber ve alakasız duyuruları elemek için kara liste
+    spam_words = [
+        "dolandırıcılık", "dolandiricilik", "tuzağ", "tuzag", "sahte", "uyarı", "uyari",
+        "son gün yarın", "yarın bitiyor", "gazetesi", "haber ", "köşe yazısı", "yalanladı",
+        "yalanlama", "ihale", "konser", "festival", "etkinlik", "kurs", "atölye"
+    ]
     try:
         feed = feedparser.parse(rss_url)
         for entry in feed.entries[:limit]:
             title = entry.get("title", "").strip()
             link = entry.get("link", "").strip()
             if not title or not link:
+                continue
+            low_title = title.lower()
+            if any(bad in low_title for bad in spam_words):
+                print(f"Haber/uyarı filtrelendi: {title}")
                 continue
             details = infer_job_details(title, default_category=default_category)
             jobs.append({
@@ -399,3 +410,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+```
